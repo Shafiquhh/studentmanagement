@@ -3,7 +3,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect
 from forms import StudentForm
-app = Flask(__name__)
+app = Flask(__name__, instance_path='/tmp/instance')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///students.db'
 
 db = SQLAlchemy(app)
