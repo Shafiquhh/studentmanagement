@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Student</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="topbar d-lg-none">
+        <button class="btn text-white" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <span>Student Management</span>
+    </div>
+    <aside class="offcanvas-lg offcanvas-start sidebar" id="side" tabindex="-1">
+        <div class="brand"><span class="mark"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span><a href="{{ url_for('home') }}">Student Management System</a>
+            <button type="button" class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="Close menu"></button>
+        </div>
+        <nav class="nav flex-column" aria-label="Main">
+            <a class="nav-link {{ 'active' if request.endpoint == 'home' else '' }}" href="{{ url_for('home') }}"><i class="bi bi-grid" aria-hidden="true"></i> Dashboard</a>
+            <a class="nav-link {{ 'active' if request.endpoint == 'students' else '' }}" href="{{ url_for('students') }}"><i class="bi bi-people" aria-hidden="true"></i> Students</a>
+            <a class="nav-link {{ 'active' if request.endpoint == 'add_student' else '' }}" href="{{ url_for('add_student') }}"><i class="bi bi-person-plus" aria-hidden="true"></i> Add student</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <div class="page-head"><div><h1>Edit student</h1><p>Update the student's information.</p></div></div>
+        <div class="row g-4">
+            <div class="col-xl-8"><section class="panel p-4">
+            <form method="POST" class="row gx-3">
+                            {{ form.hidden_tag() }}
+
+                            <div class="col-12 mb-3">
+                                {{ form.name.label(class="form-label fw-semibold") }}
+                                {{ form.name(class="form-control" ~ (" is-invalid" if form.name.errors else "")) }}
+
+                                {% for error in form.name.errors %}
+                                    <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-sm-4 mb-3">
+                                {{ form.age.label(class="form-label fw-semibold") }}
+                                {{ form.age(class="form-control" ~ (" is-invalid" if form.age.errors else "")) }}
+
+                                {% for error in form.age.errors %}
+                                    <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-sm-8 mb-3">
+                                {{ form.course.label(class="form-label fw-semibold") }}
+                                {{ form.course(class="form-control" ~ (" is-invalid" if form.course.errors else "")) }}
+
+                                {% for error in form.course.errors %}
+                                    <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 form-actions"><a class="btn btn-light" href="{{ url_for('students') }}">Cancel</a>{{ form.submit(class="btn btn-primary px-4") }}</div>
+                        </form>
+            </section></div>
+            <div class="col-xl-4"><aside class="panel p-4"><h2>Current record</h2><dl><dt>ID</dt><dd>{{ student.id }}</dd><dt>Name</dt><dd>{{ student.name }}</dd><dt>Course</dt><dd>{{ student.course }}</dd></dl></aside></div>
+        </div>
+        
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

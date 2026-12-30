@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="topbar d-lg-none">
+        <button class="btn text-white" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <span>Student Management</span>
+    </div>
+    <aside class="offcanvas-lg offcanvas-start sidebar" id="side" tabindex="-1">
+        <div class="brand"><span class="mark"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span><a href="{{ url_for('home') }}">Student Management System</a>
+            <button type="button" class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="Close menu"></button>
+        </div>
+        <nav class="nav flex-column" aria-label="Main">
+            <a class="nav-link {{ 'active' if request.endpoint == 'home' else '' }}" href="{{ url_for('home') }}"><i class="bi bi-grid" aria-hidden="true"></i> Dashboard</a>
+            <a class="nav-link {{ 'active' if request.endpoint == 'students' else '' }}" href="{{ url_for('students') }}"><i class="bi bi-people" aria-hidden="true"></i> Students</a>
+            <a class="nav-link {{ 'active' if request.endpoint == 'add_student' else '' }}" href="{{ url_for('add_student') }}"><i class="bi bi-person-plus" aria-hidden="true"></i> Add student</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <div class="page-head"><div><h1>Dashboard</h1><p>An overview of your student records.</p></div><a href="{{ url_for('add_student') }}" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add student</a></div><div class="row g-3 mb-4" id="stats"><div class="col-sm-4"><div class="stat"><span class="icon"><i class="bi bi-people" aria-hidden="true"></i></span><div><p>Total students</p><strong data-stat="total">–</strong></div></div></div><div class="col-sm-4"><div class="stat"><span class="icon"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span><div><p>Courses</p><strong data-stat="courses">–</strong></div></div></div><div class="col-sm-4"><div class="stat"><span class="icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span><div><p>Average age</p><strong data-stat="age">–</strong></div></div></div></div>
+        <div class="row g-4">
+            <div class="col-xl-8"><section class="panel">
+                <div class="panel-head"><h2>Latest students</h2><a href="{{ url_for('students') }}">View all</a></div>
+                <ul id="recent" class="recent" data-source="{{ url_for('students') }}"><li>Loading…</li></ul>
+            </section></div>
+            <div class="col-xl-4"><section class="panel">
+                <div class="panel-head"><h2>Quick actions</h2></div>
+                <a class="action" href="{{ url_for('add_student') }}"><i class="bi bi-person-plus" aria-hidden="true"></i> Register a student</a>
+                <a class="action" href="{{ url_for('students') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit or delete records</a>
+            </section></div>
+        </div>
+        
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(async () => {
+  const list = document.getElementById('recent');
+  const item = text => { const li = document.createElement('li'); li.textContent = text; return li; };
+  try {
+    const res = await fetch(list.dataset.source);
+    if (!res.ok) throw new Error();
+    const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+    page.querySelectorAll('[data-stat]').forEach(n => document.querySelector(`[data-stat="${n.dataset.stat}"]`).textContent = n.textContent);
+    const rows = [...page.querySelectorAll('.records tbody tr')].filter(r => r.querySelector('.sname'))
+      .sort((a, b) => b.querySelector('.sid').textContent - a.querySelector('.sid').textContent).slice(0, 5);
+    list.replaceChildren(...rows.map(r => item(r.querySelector('.sname').textContent + ', ' + r.querySelector('.course').textContent.trim())));
+    if (!rows.length) list.append(item('No students yet.'));
+  } catch { list.replaceChildren(item('Could not load records. Open the Students page.')); }
+})();
+</script>
+</body>
+</html>
