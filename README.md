@@ -2,7 +2,6 @@
 
 A beginner-friendly web application built with **Flask**, **SQLAlchemy**, **WTForms**, and **Bootstrap 5** for managing student records. It lets you add, view, search, edit, and delete students, while displaying live summary statistics on a clean, responsive dashboard.
 
-> **Note:** This project is a local development application. It does not include user authentication, role-based access control, or deployment configuration.
 
 ---
 
@@ -61,8 +60,10 @@ StudentManagement/
 ├── app.py                  # Flask app configuration, SQLAlchemy model, and routes
 ├── forms.py                # WTForms StudentForm class and validation rules
 ├── requirements.txt        # Pinned project dependencies
+├── vercel.json             # Vercel routing configuration for @vercel/python
+├── .gitignore              # Git ignore rules (venv, cache, local DB, env, IDE files)
 ├── instance/
-│   └── students.db         # SQLite database (auto-created on startup)
+│   └── students.db         # SQLite database (auto-created on startup, gitignored)
 ├── static/
 │   └── style.css           # Custom styling and responsive layout rules
 ├── templates/
@@ -70,7 +71,7 @@ StudentManagement/
 │   ├── students.html       # Student list, search bar, stats, edit/delete actions
 │   ├── add_student.html    # Form for creating a new student
 │   └── edit_student.html   # Form for updating an existing student
-└── venv/                   # Local Python virtual environment
+└── venv/                   # Local Python virtual environment (gitignored)
 ```
 
 ---
@@ -82,9 +83,10 @@ StudentManagement/
 - **Python 3.x** installed on your system.
 - **pip** (usually bundled with Python).
 
-### 1. Navigate to the project folder
+### 1. Clone the repository
 
 ```bash
+git clone https://github.com/Shafiquhh/StudentManagement.git
 cd StudentManagement
 ```
 
@@ -126,12 +128,26 @@ pip install -r requirements.txt
 
 ### Configuration Overview
 
-All configuration is currently defined directly in `app.py`:
-
 - **Database URI:** `sqlite:///students.db` — Flask-SQLAlchemy automatically stores the database at `instance/students.db` and creates the `student` table on startup via `db.create_all()`.
-- **Secret Key:** `app.secret_key = 'student-management-secret'` — Required for Flask sessions, flash messages, and CSRF protection.
-  > **Security note:** Replace the hardcoded secret key with an environment variable before running the app in any shared or production environment.
+- **Secret Key:** `app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')` — Loaded from the `SECRET_KEY` environment variable. Required for Flask sessions, flash messages, and CSRF protection.
 - **Debug Mode:** `app.run(debug=True)` is enabled by default for local development.
+
+### Set `SECRET_KEY`
+
+**Windows (PowerShell):**
+```powershell
+$env:SECRET_KEY = "your-secret-key"
+```
+
+**Windows (Command Prompt):**
+```cmd
+set SECRET_KEY=your-secret-key
+```
+
+**macOS / Linux:**
+```bash
+export SECRET_KEY="your-secret-key"
+```
 
 ### Run the App
 
@@ -159,6 +175,17 @@ http://127.0.0.1:5000
 
 ---
 
+## Deployment Configuration (Vercel)
+
+A `vercel.json` file is included to route all requests to the existing `app` object in `app.py` via `@vercel/python`.
+
+> **Not deployment-ready yet:** Because this app still uses local SQLite (`sqlite:///students.db`), it cannot persist data on Vercel's ephemeral serverless filesystem. Before deploying:
+> 1. Replace SQLite with a persistent external database configured via an environment variable, and add its driver to `requirements.txt`.
+> 2. Set the `SECRET_KEY` environment variable in Vercel (**Project Settings → Environment Variables**).
+> 3. Consider using migrations (e.g., Flask-Migrate) instead of calling `db.create_all()` on import.
+
+---
+
 ## Screenshots
 
 No screenshots are included in the repository yet. Once captured, save them in a folder such as `screenshots/` and update the links below:
@@ -174,7 +201,7 @@ No screenshots are included in the repository yet. Once captured, save them in a
 
 Potential enhancements to consider as the project grows:
 
-- Load `SECRET_KEY` and `SQLALCHEMY_DATABASE_URI` from environment variables (e.g., using a `.env` file).
+- Replace local SQLite with a persistent external database configured via an environment variable (`SQLALCHEMY_DATABASE_URI`).
 - Move dashboard statistics and latest-student queries into the `/` Flask route instead of fetching `/students` on the client side.
 - Add flash feedback messages after deleting a student record and a clear-search button.
 - Extract the shared sidebar and page layout into a base Jinja2 template (`base.html`).
